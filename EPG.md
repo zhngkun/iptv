@@ -15,6 +15,15 @@
 
 单独产出 / 核对某个模块：`node scripts/build-epg.mjs <模块 id> [-o 文件]`，只用模块节目单产出一份 XMLTV，不经过播放列表。流水线的 iptv 一侧在 `utils/moduleEpg.js`（模块节目单）与 `utils/epgAggregator.js`（外部源）。
 
+## 关闭直播后保留官方节目单
+
+如果北京卫视的直播来自自己的订阅，可以关闭北京广播电视台的直播模块，再到「设置 → EPG 聚合 → 独立保留模块官方节目单」勾选「北京广播电视台」。选择即时保存，下次完整更新生效。要立即生成节目单，点「立即刷新并应用」。
+
+- 默认不额外选择模块。选项保存在 `data/epg-sources.json` 的 `officialModules` 数组中，例如 `["beijing"]`。关闭外部 EPG 聚合不影响这份选择。
+- 仅下表标为「已接入」的模块支持独立取节目单。咪咕自带的节目单仍跟随咪咕直播。勾选只调用节目单接口，不开启直播模块，也不增加线路。
+- 只为播放列表中归一后同名的频道取节目单。开启频道名归一时也识别用户设置的别名。没有对应频道就不抓取。
+- 咪咕和频道所属模块优先。没有节目时，按模块列表顺序尝试勾选的官方来源，最后由外部源补齐。外部源勾选「优先于官方节目单」的规则照常生效。
+
 ## 给新模块接节目单
 
 1. **先找官方来源**：官网直播页的 JS（搜 `epg`、`program`、`playbill`、`schedule`、`节目单`）、模块取流已经在用的接口家族、App 分享页。用真实请求确认能取到哪几天、未来日期是真编排还是占位 / 模板（规则 1、8）。
@@ -53,7 +62,7 @@
 | `beijing-scenic` | 北京景观 | 不适用 | — | — | — | 官网免登录的活动 / 慢直播 |
 | `chongqing` | 重庆 | 无官方节目单 | — | — | — | 频道详情的 playbillid / billcontent 为空，其余路径 404 |
 | `sichuan` | 四川 | 无官方节目单 | — | — | — | 官网直播页与四川观察 App（9.11.2 拆包核对）都没有电视节目单；programs/{id}/dates 是栏目往期视频不是节目单；四川卫视由咪咕 / 央视频覆盖，康巴卫视央视网也没收 |
-| `chengdu` | 成都 | 已接入 | 2/27 | 2 | api.cntv.cn/epg/getEpgInfoByChannelNew?c=cdtv1 / cdtv5 | 新闻综合、公共取央视网今明两天节目单；其余主频道代号返回 params error；看度详情 billcontent 全空，官网 playbill 的 CDTV-1 今明两天 lists 均为空，区县暂无可用官方节目单 |
+| `chengdu` | 成都 | 已接入 | 2/24 | 2 | api.cntv.cn/epg/getEpgInfoByChannelNew?c=cdtv1 / cdtv5 | 新闻综合、公共取央视网今明两天节目单；其余主频道代号返回 params error；看度详情 billcontent 全空，官网 playbill 的 CDTV-1 今明两天 lists 均为空，区县暂无可用官方节目单 |
 | `sichuan-cities` | 四川市州 | 已接入 | 3/25 | 2 | m.i0834.cn/v2/cms/public/lives/{id}/playlists；pzhxinwen.cn/rftapi/api/rft/getEpgInfo | 凉山新闻综合、彝语综合及攀枝花新闻综合取官方今明两天；其余 22 路表为空、占位或暂无公开编排，详见模块 README 与 APPS.md |
 | `dalian` | 大连 | 已接入 | 3/3 | 2 | wan-dlrm.dlrm.cn/app/tv/programs | 与取流共用匿名 SM2 令牌 |
 | `gansu` | 甘肃 | 已接入 | 1/6 | 2 | api.cntv.cn/epg/getEpgInfoByChannelNew?c=gansu | 甘肃台自己的 getTvProgramList 全空、也不是带时间的节目表；甘肃卫视取央视网（央视频也有），五个地面频道央视网、央视频都没收 |
